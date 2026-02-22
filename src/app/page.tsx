@@ -1,65 +1,239 @@
-import Image from "next/image";
+"use client";
+
+import { useEffect, useState, useMemo } from "react";
+import { format } from "date-fns";
+import { zhCN } from "date-fns/locale";
+import { MoodInput } from "@/components/mood-input";
+import { MoodHistory } from "@/components/mood-history";
+import { MoodPet } from "@/components/mood-pet";
+import { MoodFilters, FilterState } from "@/components/mood-filters";
+import { MoodCalendar } from "@/components/mood-calendar";
+import { DataSettings } from "@/components/data-settings";
+import { MoodEntry } from "@/types/mood";
+import { getMoods, deleteMood, filterMoods } from "@/lib/storage";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { List, Calendar, X } from "lucide-react";
+
+type ViewType = "list" | "calendar";
 
 export default function Home() {
+  const [moods, setMoods] = useState<MoodEntry[]>([]);
+  const [isLoaded, setIsLoaded] = useState(false);
+  const [petJump, setPetJump] = useState(false);
+  const [currentView, setCurrentView] = useState<ViewType>("list");
+  const [filters, setFilters] = useState<FilterState>({
+    keyword: "",
+    dateRange: undefined,
+  });
+
+  // For calendar view: selected date and its moods
+  const [calendarSelectedDate, setCalendarSelectedDate] = useState<Date | null>(null);
+  const [calendarSelectedMoods, setCalendarSelectedMoods] = useState<MoodEntry[]>([]);
+
+  useEffect(() => {
+    // Load moods from localStorage on client-side
+    setMoods(getMoods());
+    setIsLoaded(true);
+  }, []);
+
+  // Filtered moods based on current filters
+  const filteredMoods = useMemo(() => {
+    return filterMoods(
+      filters.keyword,
+      filters.dateRange?.from,
+      filters.dateRange?.to
+    );
+  }, [filters, moods]);
+
+  const handleMoodSaved = (newMood: MoodEntry) => {
+    setMoods((prev) => [newMood, ...prev]);
+  };
+
+  const handleMoodAnalysisComplete = (updatedMood: MoodEntry) => {
+    setMoods((prev) => prev.map((mood) => (mood.id === updatedMood.id ? updatedMood : mood)));
+  };
+
+  const handlePetExpGained = () => {
+    setPetJump(true);
+  };
+
+  const handlePetJumpComplete = () => {
+    setPetJump(false);
+  };
+
+  const handleDelete = (id: string) => {
+    deleteMood(id);
+    setMoods((prev) => prev.filter((mood) => mood.id !== id));
+    // Also update calendar selected moods if in calendar view
+    setCalendarSelectedMoods((prev) => prev.filter((mood) => mood.id !== id));
+  };
+
+  const handleFilterChange = (newFilters: FilterState) => {
+    setFilters(newFilters);
+  };
+
+  const handleDataCleared = () => {
+    setMoods([]);
+    setCalendarSelectedMoods([]);
+    setCalendarSelectedDate(null);
+  };
+
+  const handleCalendarDateSelect = (date: Date, moodsOnDate: MoodEntry[]) => {
+    // Stay in calendar view, show moods for selected date below the calendar
+    setCalendarSelectedDate(date);
+    setCalendarSelectedMoods(moodsOnDate);
+  };
+
+  const clearCalendarSelection = () => {
+    setCalendarSelectedDate(null);
+    setCalendarSelectedMoods([]);
+  };
+
+  // When switching views, clear the calendar selection
+  const handleViewChange = (view: ViewType) => {
+    setCurrentView(view);
+    if (view === "list") {
+      clearCalendarSelection();
+    }
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
+    <div className="min-h-screen bg-gradient-to-br from-background via-secondary/30 to-accent/20">
+      {/* Decorative background elements */}
+      <div className="fixed inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute -top-40 -right-40 w-80 h-80 bg-primary/10 rounded-full blur-3xl" />
+        <div className="absolute top-1/2 -left-40 w-96 h-96 bg-accent/15 rounded-full blur-3xl" />
+        <div className="absolute -bottom-40 right-1/3 w-72 h-72 bg-secondary/20 rounded-full blur-3xl" />
+      </div>
+
+      <main className="relative z-10 max-w-2xl mx-auto px-4 py-8 sm:py-12">
+        {/* Header */}
+        <header className="text-center mb-6">
+          <h1 className="text-3xl sm:text-4xl font-bold bg-gradient-to-r from-primary to-accent-foreground bg-clip-text text-transparent mb-2">
+            心情小记
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <p className="text-muted-foreground text-sm sm:text-base">
+            记录每一刻的心情，让生活更有温度
           </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+        </header>
+
+        {/* Mood Pet Section */}
+        <section className="mb-6">
+          <MoodPet
+            triggerJump={petJump}
+            onJumpComplete={handlePetJumpComplete}
+          />
+        </section>
+
+        {/* Mood Input Section */}
+        <section className="mb-8 sm:mb-12">
+          <MoodInput
+            onMoodSaved={handleMoodSaved}
+            onMoodAnalysisComplete={handleMoodAnalysisComplete}
+            onPetExpGained={handlePetExpGained}
+          />
+        </section>
+
+        {/* View Toggle Tabs */}
+        <section className="mb-4">
+          <div className="flex gap-2 justify-center">
+            <Button
+              variant={currentView === "list" ? "default" : "outline"}
+              size="sm"
+              onClick={() => handleViewChange("list")}
+              className={`gap-2 ${currentView === "list" ? "" : "border-primary/20 hover:border-primary/40"}`}
+            >
+              <List className="w-4 h-4" />
+              列表视图
+            </Button>
+            <Button
+              variant={currentView === "calendar" ? "default" : "outline"}
+              size="sm"
+              onClick={() => handleViewChange("calendar")}
+              className={`gap-2 ${currentView === "calendar" ? "" : "border-primary/20 hover:border-primary/40"}`}
+            >
+              <Calendar className="w-4 h-4" />
+              日历视图
+            </Button>
+          </div>
+        </section>
+
+        {/* Content based on current view */}
+        <section className={`transition-opacity duration-500 ${isLoaded ? "opacity-100" : "opacity-0"}`}>
+          {currentView === "list" ? (
+            <div className="space-y-4">
+              {/* Filters */}
+              <MoodFilters value={filters} onChange={handleFilterChange} />
+
+              {/* Mood History */}
+              <MoodHistory moods={filteredMoods} onDelete={handleDelete} />
+            </div>
+          ) : (
+            <div className="space-y-4">
+              <MoodCalendar onDateSelect={handleCalendarDateSelect} />
+
+              {/* Selected date moods in calendar view */}
+              {calendarSelectedDate && (
+                <Card className="border-primary/10 bg-gradient-to-br from-card to-secondary/30 animate-in fade-in slide-in-from-top-2 duration-300">
+                  <CardContent className="pt-4 pb-4">
+                    <div className="flex items-center justify-between mb-3">
+                      <h3 className="text-sm font-medium text-foreground/80">
+                        📝 {format(calendarSelectedDate, "yyyy年MM月dd日", { locale: zhCN })} 的记录
+                      </h3>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={clearCalendarSelection}
+                        className="h-7 px-2 text-xs text-muted-foreground hover:text-foreground"
+                      >
+                        <X className="w-3 h-3 mr-1" />
+                        关闭
+                      </Button>
+                    </div>
+
+                    {calendarSelectedMoods.length > 0 ? (
+                      <div className="space-y-2">
+                        {calendarSelectedMoods.map((mood) => (
+                          <div
+                            key={mood.id}
+                            className="p-3 bg-background/50 rounded-lg border border-primary/10"
+                          >
+                            <p className="text-sm text-foreground/85 leading-relaxed whitespace-pre-wrap">
+                              {mood.content}
+                            </p>
+                            {mood.aiAnalysis && (
+                              <p className="text-xs text-muted-foreground mt-2">
+                                情绪: {mood.aiAnalysis.sentiment}
+                              </p>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-sm text-muted-foreground text-center py-4">
+                        这一天还没有记录 🌱
+                      </p>
+                    )}
+                  </CardContent>
+                </Card>
+              )}
+            </div>
+          )}
+        </section>
+
+        {/* Data Settings Section */}
+        <section className="mt-8">
+          <DataSettings onDataCleared={handleDataCleared} />
+        </section>
+
+        {/* Footer */}
+        <footer className="mt-12 text-center text-xs text-muted-foreground/60">
+          <p>用心记录，让美好留痕 ✨</p>
+        </footer>
       </main>
     </div>
   );
 }
+
+
