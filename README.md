@@ -1,36 +1,19 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+AI 心情守护者 (AI Mood Guardian)
+An AI accompany that care of your emotional, emphasize privacy and local host.
 
-## Getting Started
+##Project introduciton
 
-First, run the development server:
+This project is to build a healing mood tracker app with Next.js and GroqAI. It allows user to record their daily thingy, like a digital diary but with AI instant feedback.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+The core philosophy behind this project:
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- Privacy first: Every data is directly store into browser local storage, the data will never be uploaded into any server so only the user itself will be the one to access the content.
+- Fast response: Integrate with Groq LLama 3 engine, providing emotional analysis behind all those inputs/thoughts in miliseconds.
+- Gamification accompany: built-in digital pets.  Grow together as user inputs. 
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+##Core features
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Agentic Memory: The AI contains shorterm memory that able to combine the 3 recent records to provide a more comprehensive response avoiding the sense of disconnetion between records.
+- Growing pets: the digital pets will changed it state followed by the amount of records and the sentiment behind the records.
+- Emotion heatmap: A visualize periodic table allow user to track their emotion more directly in day support with calendar search back. 
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
