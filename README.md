@@ -1,19 +1,29 @@
-AI 心情守护者 (AI Mood Guardian)
-An AI accompany that care of your emotional, emphasize privacy and local host.
+# 🌿 AI 心情守护者 (AI Mood Guardian)
 
-##Project introduciton
+> **隐私优先、本地运行、具备“温度”的个人 AI 情感助手。**
 
-This project is to build a healing mood tracker app with Next.js and GroqAI. It allows user to record their daily thingy, like a digital diary but with AI instant feedback.
+## 💡 项目初衷
+在信息透明的时代，我们都需要一个绝对私密的空间。本项目采用 **Local-first** 架构，确保您的心情数据永不离岸，数据主权完全归您所有。
 
-The core philosophy behind this project:
+## ✨ 核心特性
+- **🧠 情感记忆 Agent**: 基于 Groq Llama 3，结合历史心情背景提供深度共情分析。
+- **👾 进化心情宠物**: 动态精灵颜色随情绪变幻，随记录天数进化成长。
+- **📅 情绪热力图**: 可视化回溯心情周期，支持毫秒级全文检索。
+- **🛡️ 极致隐私**: 100% 浏览器本地存储，无服务器，无需注册登录。
+- **💾 数据主权**: 支持一键导出/导入 JSON 备份，数据完全掌控。
+- **📱 PWA 原生体验**: 支持安装至手机桌面，享受离线运行的顺滑感。
 
-- Privacy first: Every data is directly store into browser local storage, the data will never be uploaded into any server so only the user itself will be the one to access the content.
-- Fast response: Integrate with Groq LLama 3 engine, providing emotional analysis behind all those inputs/thoughts in miliseconds.
-- Gamification accompany: built-in digital pets.  Grow together as user inputs. 
+## 🛠️ 技术栈
+- **框架**: Next.js 15 (App Router)
+- **AI 引擎**: Groq Cloud API (Llama 3 / Gemma)
+- **视觉/动画**: Tailwind CSS + Framer Motion
+- **UI 组件**: shadcn/ui
 
-##Core features
+## 🚀 快速启动
+1. `git clone https://github.com/你的用户名/项目名.git`
+2. `npm install`
+3. 在 `.env.local` 填入你的 `GROQ_API_KEY`
+4. `npm run dev`
 
-- Agentic Memory: The AI contains shorterm memory that able to combine the 3 recent records to provide a more comprehensive response avoiding the sense of disconnetion between records.
-- Growing pets: the digital pets will changed it state followed by the amount of records and the sentiment behind the records.
-- Emotion heatmap: A visualize periodic table allow user to track their emotion more directly in day support with calendar search back. 
-
+## 🛡️ 隐私声明
+本项目不收集、不上传任何用户数据。所有分析过程通过 API 路由安全转发，原始文字仅保存在您本地设备中。
